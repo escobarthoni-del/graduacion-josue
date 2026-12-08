@@ -99,6 +99,8 @@ background:radial-gradient(circle,#1b6ae055,#051437);border:1px solid var(--c2);
 .card.wrap{flex-wrap:wrap}.ref{flex-basis:100%;display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:6px}
 .ref img{width:min(46%,150px);height:auto;filter:drop-shadow(0 0 14px #2f8dffcc)}.ref small{color:var(--mut);font-size:14px;letter-spacing:.08em}
 .foot{color:var(--mut);letter-spacing:.3em;font-size:15px}
+.mus{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:15;width:52px;height:52px;border-radius:50%;border:1px solid var(--c2);background:#0a2a63cc;color:var(--c2);font-size:24px;cursor:pointer;display:none;align-items:center;justify-content:center;box-shadow:0 0 18px #2f8dff99;backdrop-filter:blur(4px)}
+.mus.show{display:flex}.mus.pau{opacity:.65}.mus.pau::after{content:"";position:absolute;width:30px;height:2px;background:var(--c2);transform:rotate(-45deg)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -182,12 +184,23 @@ background:radial-gradient(circle,#1b6ae055,#051437);border:1px solid var(--c2);
   <div class="foot">PROMO 2026</div>
 </main>
 
+<audio id="mus" src="musica.mp3" loop preload="auto"></audio>
+<button class="mus" id="musBtn" aria-label="Pausar o reanudar la música">&#9834;</button>
+
 <script>
 var FECHA = new Date("2026-12-12T10:00:00");
 
+var mus = document.getElementById("mus"), musBtn = document.getElementById("musBtn");
+mus.addEventListener("error", function(){ musBtn.classList.remove("show"); });
 document.getElementById("openBtn").onclick = function(){
   document.getElementById("gate").classList.add("off");
   document.getElementById("inv").classList.add("on");
+  musBtn.classList.add("show");
+  try{ var p = mus.play(); if(p && p.catch) p.catch(function(){ musBtn.classList.add("pau"); }); }catch(e){}
+};
+musBtn.onclick = function(){
+  if(mus.paused){ mus.play(); musBtn.classList.remove("pau"); }
+  else { mus.pause(); musBtn.classList.add("pau"); }
 };
 
 // Aparición de las tarjetas al llegar a ellas
